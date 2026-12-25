@@ -16,6 +16,8 @@ OpenAI Codex implemented the following fixes, prepared this fork and ran the ori
 
 ## Verification and tool credits
 
+OpenAI Codex also integrated [gaogao-gao’s PR 84](https://github.com/Chazut/SAIN/pull/84) in [SAINMoverClass](../SAIN/Classes/Bot/Mover/SAINMoverClass.cs). Recalculating a blocked sprint now requests a new route even when the destination stays the same. An offline fixture exercised the mover and path logic with controlled path results. The original sprint kept its stale route in both cases. The updated sprint took an available detour and stopped when no detour existed. Walking already behaved this way. The fixture cannot establish live recovery on every map.
+
 OpenAI Codex developed the automated testing framework and observer during this work. **Raid Driver** started and ended controlled Factory raids and arranged encounters. **Raid Observer** recorded world lifetimes, bot registration, targeting, hits and removal. The original runs used the development versions with SAIN probes. The framework and observer were published separately as [SPT Raid Tools](https://github.com/nanomoeamezao/SPT-Raid-Tools). Neither plugin is required to play.
 
 Two consecutive software-rendered Factory raids paired a BEAR with a SAIN Scav and a USEC with an excluded Scav. Both encounters recorded target acquisition and bullet hits. All four bots were removed before raid exit. Mixed hearing and vision trials checked excluded Scavs against SAIN bots. Offline checks covered preset permissions and resolved 106 patch classes against 105 target methods. Resolving a hook alone cannot confirm live execution.

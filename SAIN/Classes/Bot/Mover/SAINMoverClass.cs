@@ -368,7 +368,7 @@ public class SAINMoverClass : BotComponentClassBase, IBotPathFinder
 
         if (_activePath.WantToSprint)
         {
-            return RunToPoint(_activePath.Destination, true, -1, _activePath.SprintUrgency, true);
+            return RunToPoint(_activePath.Destination, true, -1, _activePath.SprintUrgency, false);
         }
 
         return WalkToPoint(_activePath.Destination, true, -1, false);
