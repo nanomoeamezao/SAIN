@@ -1,5 +1,7 @@
 # Solarint's AI Modifications
 
+This branch targets solo SPT 5.0.0 on EFT 48982. See the [build and installation guide](SPT5/README.md) and [changes, credits and verification limits](SPT5/CHANGES.md) for the SAIN 4.5.1 port maintained here with OpenAI Codex.
+
 A Bepinex plugin for Single-player Escape From Tarkov that replaces the combat AI of almost all NPCs.
 
 ## Major features

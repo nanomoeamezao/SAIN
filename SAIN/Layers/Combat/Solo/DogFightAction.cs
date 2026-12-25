@@ -27,7 +27,7 @@ internal class DogFightAction(BotOwner bot) : BotAction(bot, "Dog Fight"), IBotA
     public override void Stop()
     {
         base.Stop();
-        Bot.Mover.DogFight.ResetDogFightStatus();
+        Bot?.Mover?.DogFight?.ResetDogFightStatus();
     }
 
     public override void BuildDebugText(StringBuilder stringBuilder)

@@ -25,15 +25,21 @@ public static class ServerPresetClient
     public static void SaveCustom(string name, string presetJson)
     {
         string body = SptJson.Serialize(new PresetSaveBody { Name = name, PresetJson = presetJson });
-        RequestHandler.PutJson("/sain/presets/custom/save", body);
+        if (!Accepted(RequestHandler.PutJson("/sain/presets/custom/save", body)))
+        {
+            throw new System.InvalidOperationException("The server did not confirm the preset save.");
+        }
     }
 
     public static bool DeleteCustom(string name)
     {
         string body = SptJson.Serialize(new PresetNameBody { Name = name });
         string json = RequestHandler.PutJson("/sain/presets/custom/delete", body);
-        return json != null && json.Contains("true");
+        return Accepted(json);
     }
+
+    private static bool Accepted(string json) =>
+        !string.IsNullOrEmpty(json) && SptJson.Deserialize<Dictionary<string, bool>>(json)?.TryGetValue("ok", out bool ok) == true && ok;
 
     private sealed class PresetNameBody
     {

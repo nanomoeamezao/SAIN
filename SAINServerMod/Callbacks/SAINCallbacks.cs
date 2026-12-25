@@ -118,7 +118,7 @@ public sealed class SAINCallbacks(
 
     public async ValueTask<string> DeleteCustomPreset(string url, PresetNameRequest info, string sessionID)
     {
-        bool deleted = presetService.DeleteCustom(info.Name);
+        bool deleted = serverConfig.IsEditingAllowed(sessionID) && presetService.DeleteCustom(info.Name);
         if (deleted)
         {
             if (presetService.ListCustom().Count == 0 && serverConfig.ClearDisabledDefaults())

@@ -10,7 +10,11 @@ public class HearingSensorPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#if SPT5_IL2CPP
+        return AccessTools.Method(typeof(BotHearingSensor), nameof(BotHearingSensor.OnSoundPlayed));
+#else
         return AccessTools.Method(typeof(BotHearingSensor), nameof(BotHearingSensor.Init));
+#endif
     }
 
     [PatchPrefix]

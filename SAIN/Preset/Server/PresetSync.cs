@@ -281,10 +281,16 @@ public static class PresetSync
 
     public static void DeleteCustomPreset(string name)
     {
-        _customBundles.Remove(name);
         try
         {
-            ServerPresetClient.DeleteCustom(name);
+            if (ServerConfigClient.EditingAllowed && ServerPresetClient.DeleteCustom(name))
+            {
+                _customBundles.Remove(name);
+            }
+            else
+            {
+                Logger.LogWarning($"[SAIN] Server did not confirm deletion of '{name}'.");
+            }
         }
         catch (Exception ex)
         {
@@ -313,10 +319,9 @@ public static class PresetSync
         {
             var bundle = BuildBundle(preset);
             bundle.Info = info;
-            _customBundles[info.Name] = bundle;
-
             string json = SerializePreset(bundle);
             ServerPresetClient.SaveCustom(info.Name, json);
+            _customBundles[info.Name] = bundle;
         }
         catch (Exception ex)
         {

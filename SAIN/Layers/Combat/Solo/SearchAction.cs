@@ -2,6 +2,7 @@ using System.Text;
 using DrakiaXYZ.BigBrain.Brains;
 using EFT;
 using SAIN.Classes.Bot.Search;
+using SAIN.Components;
 using SAIN.Models.Enums;
 using SAIN.Preset.Shared.Enums;
 using SAIN.SAINComponent.Classes.EnemyClasses;
@@ -17,7 +18,7 @@ internal class SearchAction(BotOwner bot) : BotAction(bot, "Search"), IBotAction
         get { return Search?.SearchTarget; }
     }
 
-    private bool _subscribed;
+    private BotComponent _subscribedBot;
     private float _nextCheckWeaponTime;
     private bool _haveTalked = false;
     private bool _sprintEnabled = false;
@@ -37,8 +38,12 @@ internal class SearchAction(BotOwner bot) : BotAction(bot, "Search"), IBotAction
     public override void Stop()
     {
         base.Stop();
+        var owner = _subscribedBot;
         unsubscribeFromBotEvents();
-        clearSearchTarget();
+        if (owner != null)
+        {
+            owner.Search.ToggleSearch(false, owner.Search.SearchTarget);
+        }
         _haveTalked = false;
     }
 
@@ -239,21 +244,23 @@ internal class SearchAction(BotOwner bot) : BotAction(bot, "Search"), IBotAction
 
     private void subscribeToBotEvents()
     {
-        if (!_subscribed)
+        if (_subscribedBot is null)
         {
-            Bot.EnemyController.Events.OnEnemyRemoved += checkClearEnemy;
-            Bot.EnemyController.Events.OnEnemyChanged += enemyChanged;
-            _subscribed = true;
+            _subscribedBot = Bot;
+            _subscribedBot.EnemyController.Events.OnEnemyRemoved += checkClearEnemy;
+            _subscribedBot.EnemyController.Events.OnEnemyChanged += enemyChanged;
+            _subscribedBot.OnDispose += unsubscribeFromBotEvents;
         }
     }
 
     private void unsubscribeFromBotEvents()
     {
-        if (_subscribed)
+        if (_subscribedBot is { } owner)
         {
-            Bot.EnemyController.Events.OnEnemyRemoved -= checkClearEnemy;
-            Bot.EnemyController.Events.OnEnemyChanged -= enemyChanged;
-            _subscribed = false;
+            owner.EnemyController.Events.OnEnemyRemoved -= checkClearEnemy;
+            owner.EnemyController.Events.OnEnemyChanged -= enemyChanged;
+            owner.OnDispose -= unsubscribeFromBotEvents;
+            _subscribedBot = null;
         }
     }
 

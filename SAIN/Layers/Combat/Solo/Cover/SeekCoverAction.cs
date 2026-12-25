@@ -170,9 +170,14 @@ internal class SeekCoverAction(BotOwner bot) : BotAction(bot, nameof(SeekCoverAc
     public override void Stop()
     {
         base.Stop();
-        Bot.Mover.DogFight.ResetDogFightStatus();
-        Bot.Suppression.ResetSuppressing();
-        Bot.Cover.StopSeekingCover();
+        var owner = Bot;
+        if (owner == null)
+        {
+            return;
+        }
+        owner.Mover.DogFight.ResetDogFightStatus();
+        owner.Suppression.ResetSuppressing();
+        owner.Cover.StopSeekingCover();
     }
 
     public override void BuildDebugText(StringBuilder stringBuilder)

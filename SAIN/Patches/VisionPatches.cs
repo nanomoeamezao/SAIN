@@ -177,10 +177,27 @@ public class DisableLookUpdatePatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#if SPT5_IL2CPP
+        return AccessTools.Method(typeof(AITaskManager), nameof(AITaskManager.RegisterRegularTask));
+#else
         return AccessTools.Method(typeof(LookSensor), nameof(LookSensor.Activate));
+#endif
     }
 
     [PatchPrefix]
+#if SPT5_IL2CPP
+    public static bool Patch(EAITaskGroupType group, IAITaskUpdatable task)
+    {
+        if (group != EAITaskGroupType.LookSensor || task?.TryCast<LookSensor>() is not { } sensor
+            || sensor._botOwner is not { } owner || SAINEnableClass.IsBotExcluded(owner))
+        {
+            return true;
+        }
+
+        sensor.CalcVisibleDistance();
+        return false;
+    }
+#else
     public static bool Patch(LookSensor __instance)
     {
         if (SAINEnableClass.IsBotExcluded(__instance._botOwner))
@@ -191,6 +208,7 @@ public class DisableLookUpdatePatch : ModulePatch
         __instance.CalcVisibleDistance();
         return false;
     }
+#endif
 }
 
 public class GlobalLookSettingsPatch : ModulePatch
@@ -335,13 +353,20 @@ public class WeatherVisionPatch : ModulePatch
     }
 
     [PatchPrefix]
+#if SPT5_IL2CPP
+    public static bool PatchPrefix(EnemyInfo __instance, ref float __result, ref float rainK, ref float fogK)
+#else
     public static bool PatchPrefix(EnemyInfo __instance, ref float __result)
+#endif
     {
         if (SAINEnableClass.IsBotExcluded(__instance.Owner))
         {
             return true;
         }
 
+#if SPT5_IL2CPP
+        rainK = fogK = 1f;
+#endif
         __result = 1f;
         return false;
     }

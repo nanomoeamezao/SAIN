@@ -60,7 +60,12 @@ internal class HardAimDisablePatch1 : ModulePatch
     [PatchPrefix]
     public static bool Patch(BotAimingData __instance)
     {
-        if (SAINEnableClass.IsBotInCombat(__instance._owner))
+        var owner = __instance._owner;
+        if (owner == null || owner.GetPlayer == null)
+        {
+            return false;
+        }
+        if (SAINEnableClass.IsBotInCombat(owner))
         {
             __instance.Status = AimStatus.NoTarget;
             return false;

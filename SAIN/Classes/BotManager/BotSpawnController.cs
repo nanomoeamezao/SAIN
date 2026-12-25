@@ -245,23 +245,17 @@ public class BotSpawnController : BotManagerBase
         {
             if (botOwner != null)
             {
-                if (BotDictionary.TryGetValue(botOwner.ProfileId, out BotComponent botComponent))
+                if (BotDictionary.Remove(botOwner.ProfileId, out BotComponent botComponent))
                 {
-                    OnBotRemoved?.Invoke(botComponent);
+                    if (botOwner.LeaveData != null)
+                    {
+                        botOwner.LeaveData.OnLeave -= RemoveBot;
+                    }
                     SAINBots.Remove(botComponent);
                     BotGroup1.Remove(botComponent);
                     BotGroup2.Remove(botComponent);
+                    OnBotRemoved?.Invoke(botComponent);
                     botComponent.Dispose();
-                }
-                BotDictionary.Remove(botOwner.ProfileId);
-                if (botOwner.TryGetComponent(out BotComponent component) && botComponent != null)
-                {
-                    OnBotRemoved?.Invoke(botComponent);
-                    SAINBots.Remove(botComponent);
-                    BotGroup1.Remove(botComponent);
-                    BotGroup2.Remove(botComponent);
-
-                    component.Dispose();
                 }
             }
             else
