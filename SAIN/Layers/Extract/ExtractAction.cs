@@ -258,8 +258,15 @@ internal class ExtractAction(BotOwner bot) : BotAction(bot, "Extract"), IBotActi
 
     private void ActivateExfil(ExfiltrationPoint exfil)
     {
-        // Needed to start the car extract
-        exfil.OnItemTransferred(Bot.Player);
+        if (exfil.Requirements is { } requirements)
+        {
+            foreach (var requirement in requirements)
+            {
+                if (requirement?.Requirement != ERequirementState.TransferItem) continue;
+                exfil.OnItemTransferred(Bot.Player);
+                break;
+            }
+        }
 
         // Copied from the end of ExfiltrationPoint.Proceed()
         if (exfil.Status == EExfiltrationStatus.UncompleteRequirements)

@@ -16,6 +16,8 @@ OpenAI Codex implemented the following fixes, prepared this fork and ran the ori
 
 ## Verification and tool credits
 
+OpenAI Codex adapted [gaogao-gao’s PR 83](https://github.com/Chazut/SAIN/pull/83) to IL2CPP in [ExtractAction](../SAIN/Layers/Extract/ExtractAction.cs). SAIN now reports an item transfer once for exits that require one. This avoids triggering the secret-exit discovery callback for unrelated departures. A controlled fixture covered secret, ordinary, empty, equipment and paid exits and checked that a vehicle still starts its countdown. Human discovery in an actual raid remains unverified. Keep SAIN extraction disabled when ORBIT owns extraction.
+
 OpenAI Codex also integrated [gaogao-gao’s PR 84](https://github.com/Chazut/SAIN/pull/84) in [SAINMoverClass](../SAIN/Classes/Bot/Mover/SAINMoverClass.cs). Recalculating a blocked sprint now requests a new route even when the destination stays the same. An offline fixture exercised the mover and path logic with controlled path results. The original sprint kept its stale route in both cases. The updated sprint took an available detour and stopped when no detour existed. Walking already behaved this way. The fixture cannot establish live recovery on every map.
 
 OpenAI Codex developed the automated testing framework and observer during this work. **Raid Driver** started and ended controlled Factory raids and arranged encounters. **Raid Observer** recorded world lifetimes, bot registration, targeting, hits and removal. The original runs used the development versions with SAIN probes. The framework and observer were published separately as [SPT Raid Tools](https://github.com/nanomoeamezao/SPT-Raid-Tools). Neither plugin is required to play.
