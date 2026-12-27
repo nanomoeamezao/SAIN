@@ -33,7 +33,36 @@ The ordered build, audit, preset, sprint and transfer checks passed. The SPT 5 a
 
 Six 90-second Factory runs with the lightweight observer completed disposal and returned to the menu. With software WARP rendering every 60th update, active frame p95 ranged from 17.4 to 19.2 ms and p99 from 69.3 to 138.7 ms. The observer covered 17 confirmed bot deaths. One ORBIT raid had no deaths, which left that comparison incomplete. Menu private memory grew by 918 to 1,138 MiB after the second raid in each pair. The samples are too short to establish a leak or predict normal GPU performance.
 
-Weapon-switch and medical-item controller exceptions remain unresolved. These trials did not establish sprint sound cadence or enforcement with grenades disabled. The damage trial lacked matched head and body hits. No refused hit by a confirmed SAIN shooter was demonstrated. Damage handling remains unchanged.
+Weapon-switch and medical-item controller exceptions remain unresolved. These trials did not establish sprint sound cadence or enforcement with grenades disabled. The original damage trial lacked matched head and body hits. The controlled trials below followed up on that gap.
+
+## Controlled shooting on build 48982
+
+OpenAI Codex reproduced a damage refusal with registered assault Scavs in solo Factory. EFT called `BotEnemiesMissController.ShouldApplyDamage` for all 73 verified hits and never called the old `BotOwner.ShouldApplyDamage` hook for them. The original build left head health at 35 on all eight registered head hits, twice at each distance.
+
+[The SPT 5 fix](https://github.com/nanomoeamezao/SAIN/commit/8f2adec088f1d21230883ee37f1065492b02cf07) lets the miss controller run first. It changes a denial only for a positive bullet hit to the local player's head with no block, deflection or armor damage. The shooter must be alive and active, own the controller and match the current SAIN registration. This check is independent of movement. Excluded and unknown shooters retain EFT's decision.
+
+[SPT Raid Tools](https://github.com/nanomoeamezao/SPT-Raid-Tools/tree/5d24bbd9ec89535601e537557e0bc1ff5e251126#controlled-shooting) commanded single shots from a stationary assault Scav at an unarmored disposable PMC. The isolated test server supplied the same ADAR and M855 ammunition and disabled random player Scav identities. Both builds used the Default preset, BigBrain `FF917A03FC7E`, Waypoints `344AAEE2C0A0`, Pathing Fixes `1335F82BFAF3` and software rendering. Each pair tested a registered shooter first and an excluded shooter second. SAIN combat layers were inactive at the verified decisions.
+
+Each cell gives the number of verified hits and measured actor separation in metres. The client DLL SHA-256 prefixes were `32F78B21FD5E` before and `A949DF411B56` after the fix.
+
+| Build | Requested | Registered head | Registered chest | Excluded head | Excluded chest |
+|---|---:|---|---|---|---|
+| Before | 5 m | 2 at 4.90–4.97 | 2 at 4.80–4.90 | 2 at 5.00 | 2 at 5.00 |
+| Before | 10 m | 2 at 10.00–10.02 | 2 at 10.02 | 2 at 9.94–9.96 | 2 at 9.94–9.96 |
+| Before | 25 m | 2 at 25.00 | 2 at 25.00 | 2 at 25.00–25.04 | 2 at 25.00 |
+| Before | 50 m | 2 at 50.00–50.21 | 2 at 50.00 | 3 at 50.00 | 2 at 50.00 |
+| After | 5 m | 2 at 4.85–5.00 | 2 at 4.85 | 2 at 4.86–4.96 | 2 at 4.86 |
+| After | 10 m | 3 at 9.80–10.01 | 4 at 9.80–10.01 | 2 at 9.99–10.00 | 3 at 9.99–10.02 |
+| After | 25 m | 3 at 25.00 | 2 at 25.00 | 2 at 25.10–25.11 | 2 at 24.88 |
+| After | 50 m | 2 at 50.00 | 4 at 50.00 | 2 at 50.00 | 3 at 49.96–50.00 |
+
+After the fix all ten registered head hits changed from denied to allowed and reduced head health from 35 to zero. All eight excluded head hits retained the original denial and left health at 35. All 22 chest hits retained the original allowance and reduced health from 85 to between 31.10 and 32.90.
+
+The nine original pairs produced 38 projectiles from 41 commands. Four unstable attempts and one wrong body part left 33 verified hits. The eleven patched pairs produced 52 projectiles from 52 commands. Seven misses, one wrong body part, three decisions without a matched impact and one unstable attempt left 40 verified hits. Two excluded shooters were lost before finishing their trials. Fresh pairs filled the gaps. All 40 raids returned to the menu with empty SAIN bot, active and group collections. The build, 107 patch bindings, preset, sprint and transfer checks passed.
+
+A separate unfiltered run reached all four chest distances with the registered shooter before a lethal 5 m head hit. The excluded shooter was lost during the 25 m chest test. An unforced damage pair supplied body hits only. Neither that pair nor the two traversal pairs issued shooting commands. The first stair passage lacked six floor samples. The repeat passed all twelve stair and ramp checkpoints.
+
+EFT logged a shot prewarm warning on both builds and one patched pair logged an SKS utility event error. The controlled loadout used an ADAR. These trials test damage processing. They do not measure voluntary aim, armored hits or multiplayer behavior.
 
 ## Factory stair and ramp checks
 
