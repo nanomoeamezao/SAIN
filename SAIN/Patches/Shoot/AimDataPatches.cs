@@ -172,6 +172,7 @@ internal class DoHitAffectPatch : ModulePatch
     }
 }
 
+#if !SPT5_IL2CPP
 internal class AimOffsetPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
@@ -209,6 +210,8 @@ internal class AimOffsetPatch : ModulePatch
         return false;
     }
 }
+
+#endif
 
 public class AimTimePatch : ModulePatch
 {

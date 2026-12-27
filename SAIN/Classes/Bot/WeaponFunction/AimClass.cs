@@ -88,6 +88,10 @@ public class AimClass : BotComponentClassBase, IBotClass
         // Input the final aim point to EFT's bot aim system.
 #if SPT5_IL2CPP
         currentAiming.SetTarget(new BotAimTarget(smoother.Position, attackEnemy: true));
+        if (bot.SAINLayersActive && currentAiming.TryCast<BotAimingData>() is { } aim)
+        {
+            aim.EndTargetPoint = aim.RealTargetPoint + aim._offsetStandart * aim._timeCoef;
+        }
 #else
         currentAiming.SetTarget(smoother.Position);
 #endif

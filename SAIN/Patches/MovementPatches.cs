@@ -237,6 +237,36 @@ public class BotMoverManualFixedUpdatePatch : ModulePatch
     }
 }
 
+#if SPT5_IL2CPP
+public class BotMoverMovePlayerPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(BotMover), nameof(BotMover.MovePlayer));
+    }
+
+    [PatchPrefix]
+    public static bool PatchPrefix(BotMover __instance)
+    {
+        return !SAINEnableClass.OwnsMovement(__instance._owner);
+    }
+}
+
+public class BotMoverNavMeshLinkerPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(BotMover), nameof(BotMover.NavMeshLinker));
+    }
+
+    [PatchPrefix]
+    public static bool PatchPrefix(BotMover __instance)
+    {
+        return !SAINEnableClass.OwnsMovement(__instance._owner);
+    }
+}
+#endif
+
 public class AimStaminaPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()

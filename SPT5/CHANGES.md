@@ -14,7 +14,28 @@ OpenAI Codex implemented the following fixes, prepared this fork and ran the ori
 | Vision | [VisionPatches](../SAIN/Patches/VisionPatches.cs) filters registration of the regular look task for SAIN bots and retains the visibility distance calculation. The weather override sets the rain and fog outputs to one. Excluded bots keep their regular tasks. |
 | Custom presets | [SAINCallbacks](../SAINServerMod/Callbacks/SAINCallbacks.cs) checks edit rights before deletion. [ServerPresetClient](../SAIN/Preset/Server/ServerPresetClient.cs) checks the server acknowledgment. [PresetSync](../SAIN/Preset/Server/PresetSync.cs) changes its cache only after the operation succeeds. |
 
-## Verification and tool credits
+## Combat and hearing on build 48982
+
+OpenAI Codex reproduced two movement problems in solo Factory raids. EFT could issue movement input during SAIN steering and could move a bot back toward the same corner. [The movement guards](../SAIN/Patches/MovementPatches.cs) now check the registered bot, owner, moving path and selected BigBrain layer before suppressing EFT movement or navmesh correction. Excluded bots and bots without a moving SAIN path keep EFT movement.
+
+[Aiming](../SAIN/Classes/Bot/WeaponFunction/AimClass.cs) now applies one scaled offset after setting the target. [Breach and aiming sounds](../SAIN/Patches/BotHearing/BotHearingPatches.cs) follow the playback events on this build. [Ordinary footsteps](../SAIN/Classes/Player/PlayerSoundController.cs) use the footstep animation signal. [Grenade bounces](../SAIN/Patches/HearingPatches.cs) set the 0.35 second collision timer on the grenade callback. The older build keeps its original bindings.
+
+The ordered build, audit, preset, sprint and transfer checks passed. The SPT 5 audit resolved 107 patch classes across 105 target methods. [SPT Raid Tools](https://github.com/nanomoeamezao/SPT-Raid-Tools/tree/8db58237dfb1d92d74933a3614991f87cb64dfbf) verified disposal and menu return in 12 pairs of Factory raids on an isolated installation with software rendering. Some behavior checks had incomplete evidence.
+
+| Trial | Result |
+|---|---|
+| Combat | Both staged pairs acquired targets and scored hits. The controlled actors took eight bends. The full roster recorded 22,865 steering events, zero concurrent commands and zero position corrections on moving SAIN paths. Five excluded bots moved. Two other bots returned to EFT movement. The staged actors did not demonstrate a full patrol handoff. |
+| Aim | All 914 eligible firing samples matched a single offset across solo (337), ORBIT (293) and ORBIT with Personality Mixer (284). Both integrations covered `CheckDistAndRecalc` and direct `RecalcTarget`, target loss and reacquisition, and an excluded shooter. |
+| ORBIT | Both staged encounters recorded hits. A controlled bot returned to EFT movement. No duplicate command or active-path correction was recorded. All nine observed personality queries matched SAIN across 13 PMCs. The four remaining PMCs had no observed query. |
+| ORBIT with Personality Mixer | All 13 PMCs kept their assigned personality and preset settings. Seven non-PMC controls passed. All ten observed ORBIT queries matched. Three PMCs had no observed query. Both staged encounters recorded hits and two bots resumed ORBIT movement. |
+| Playback | Two aiming sounds, eight footsteps and two breaches each produced one SAIN notification and at least one listener reaction. Both silent controls stayed quiet. Three bounces from a released grenade each produced one 35 m notification and a 0.35 second timer. |
+| Mixed roles | Excluded Scavs retained the regular look task in 33 of 33 samples. SAIN PMCs had none in 121 samples. SAIN bots recorded 1,724 sound callbacks with zero vanilla inner calls. Both groups reacted to the loud cue and ignored the weak cue. The first pair of mixed encounters had no confirmed hits. Both repeats verified acquisition, hits and removal. |
+
+Six 90-second Factory runs with the lightweight observer completed disposal and returned to the menu. With software WARP rendering every 60th update, active frame p95 ranged from 17.4 to 19.2 ms and p99 from 69.3 to 138.7 ms. The observer covered 17 confirmed bot deaths. One ORBIT raid had no deaths, which left that comparison incomplete. Menu private memory grew by 918 to 1,138 MiB after the second raid in each pair. The samples are too short to establish a leak or predict normal GPU performance.
+
+Weapon-switch and medical-item controller exceptions remain unresolved. These trials did not establish sprint sound cadence or enforcement with grenades disabled. The damage trial lacked matched head and body hits. No refused hit by a confirmed SAIN shooter was demonstrated. Damage handling remains unchanged.
+
+## Original verification and tool credits
 
 OpenAI Codex adapted [gaogao-gao’s PR 83](https://github.com/Chazut/SAIN/pull/83) to IL2CPP in [ExtractAction](../SAIN/Layers/Extract/ExtractAction.cs). SAIN now reports an item transfer once for exits that require one. This avoids triggering the secret-exit discovery callback for unrelated departures. A controlled fixture covered secret, ordinary, empty, equipment and paid exits and checked that a vehicle still starts its countdown. Human discovery in an actual raid remains unverified. Keep SAIN extraction disabled when ORBIT owns extraction.
 

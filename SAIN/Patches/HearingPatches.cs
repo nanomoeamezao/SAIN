@@ -45,12 +45,16 @@ public class GrenadeCollisionPatch2 : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#if SPT5_IL2CPP
+        return AccessTools.Method(typeof(Grenade), nameof(Grenade.OnCollisionHandler));
+#else
         return AccessTools.Method(typeof(Throwable), nameof(Throwable.OnCollisionHandler));
+#endif
     }
 
     [PatchPostfix]
 #if SPT5_IL2CPP
-    public static void Patch(Throwable __instance)
+    public static void Patch(Grenade __instance)
     {
         __instance.IgnoreCollisionTrackingTimer = Time.time + 0.35f;
     }

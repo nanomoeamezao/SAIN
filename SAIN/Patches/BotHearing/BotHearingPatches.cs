@@ -80,7 +80,11 @@ public class DoorBreachSoundPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#if SPT5_IL2CPP
+        return AccessTools.Method(typeof(MovementContext), nameof(MovementContext.OnBreach));
+#else
         return AccessTools.Method(typeof(MovementContext), nameof(MovementContext.PlayBreachSound));
+#endif
     }
 
     [PatchPrefix]
@@ -191,27 +195,33 @@ public class AimSoundPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#if SPT5_IL2CPP
+        return AccessTools.Method(typeof(WeaponSoundPlayer), nameof(WeaponSoundPlayer.PlayAimingSound));
+#else
         return AccessTools.Method(typeof(Player.FirearmController), nameof(Player.FirearmController.PlayAimingSound));
+#endif
     }
 
     [PatchPrefix]
 #if SPT5_IL2CPP
-    public static void PatchPrefix(Player.FirearmController __instance)
+    public static void PatchPrefix(WeaponSoundPlayer __instance, float volume)
     {
-        Player player = __instance._player;
+        var player = __instance.playersBridge?.iPlayer;
+        if (player == null) return;
 #else
     public static void PatchPrefix(Player.FirearmController __instance, Player ____player)
     {
         Player player = ____player;
-#endif
         if (player == null) return;
+        float volume = __instance.CalculateAimingSoundVolume();
+#endif
         float baseRange = SAINPlugin.LoadedPreset.GlobalSettings.Hearing.BaseSoundRange_AimingandGearRattle;
         BotManagerComponent.Instance?.BotHearing.PlayAISound(
             player.ProfileId,
             SAINSoundType.GearSound,
             player.Position,
             baseRange,
-            __instance.CalculateAimingSoundVolume()
+            volume
         );
     }
 }

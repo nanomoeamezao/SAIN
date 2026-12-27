@@ -264,6 +264,18 @@ public static class SAINEnableClass
         return bot != null && bot.SAINLayersActive;
     }
 
+#if SPT5_IL2CPP
+    internal static bool OwnsMovement(BotOwner owner)
+    {
+        return owner != null
+            && GetSAIN(owner.ProfileId, out var bot)
+            && bot?.BotOwner?.Pointer == owner.Pointer
+            && bot.SAINLayersActive
+            && bot.Mover?.Moving == true
+            && DrakiaXYZ.BigBrain.Brains.BrainManager.GetActiveLayer(owner) is Layers.SAINLayer;
+    }
+#endif
+
     public static bool GetSAIN(string profileId, out BotComponent sain)
     {
         sain = null;

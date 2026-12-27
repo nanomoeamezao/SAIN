@@ -182,7 +182,11 @@ public sealed class PlayerSoundController(PlayerComponent player) : PlayerCompon
         _playedAtLeastOneStep = false;
         while (Player.CurrentState.Name == state)
         {
+#if SPT5_IL2CPP
+            float single = Player.AnimatorFootstepSign;
+#else
             float single = Player.LeftStanceCurrentCurveValue;
+#endif
             if (Math.Abs(_lastAnimatorSign - single) >= float.Epsilon)
             {
                 _lastAnimatorSign = single;
