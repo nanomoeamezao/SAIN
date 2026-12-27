@@ -35,6 +35,21 @@ Six 90-second Factory runs with the lightweight observer completed disposal and 
 
 Weapon-switch and medical-item controller exceptions remain unresolved. These trials did not establish sprint sound cadence or enforcement with grenades disabled. The damage trial lacked matched head and body hits. No refused hit by a confirmed SAIN shooter was demonstrated. Damage handling remains unchanged.
 
+## Factory stair and ramp checks
+
+OpenAI Codex tested the [4.5.1 movement guards](https://github.com/nanomoeamezao/SAIN/commit/2c2c3a1177387e48ac891008d3966e976a184ece) with [Raid Tools](https://github.com/nanomoeamezao/SPT-Raid-Tools/tree/6371aaa4a310f8d819be04886029475f9726bab4) on EFT 48982. The original northeast falls followed native position corrections during SAIN steering. On the southwest ramp, both bots were already below the walking surface before the final drop. The older ramp trace sampled too slowly to identify the responsible call.
+
+Run `-Factory -CombatTrial -Traversal` with the combat probe and Default preset. A temporary SAIN layer requests a sprint from the basement, around the bend and up the metal stairs in raid one. The second PMC climbs the southwest ramp to the upper landing in raid two. The observer checks actual grounding, floor colliders, ordered positions and movement calls. A rescue teleport fails passage.
+
+| Navigation DLLs, SHA-256 prefixes | Solo | With ORBIT | Subsequent paired hits |
+|---|---|---|---|
+| Waypoints `AB7917F6A60F`, Pathing Fixes `C4E9396B7731` | 12/12 checkpoints | 12/12 checkpoints | 3/4 |
+| Waypoints `344AAEE2C0A0`, Pathing Fixes `1335F82BFAF3` | 12/12 checkpoints | 12/12 checkpoints | 4/4 |
+
+All eight isolated raids used SAIN `32F78B21FD5E`, BigBrain `FF917A03FC7E` and Factory bundle `07BC184F68AD`. Both integrations used ORBIT `58267CD82682`. Every PMC crossed the hazard and reached the upper floor. All eight worlds disposed cleanly and returned to the menu. Across 78,750 steering events the observer found no simultaneous movement commands or native corrections on moving SAIN paths. Two native corrections occurred without a moving path outside the measured passages. Excluded bots retained movement.
+
+After the ramp, the solo PMC on the newer plugins moved 5.09 m under EFT patrol control. The PMC on the same route with ORBIT moved 4.43 m under ORBIT control. The separate combat verifier lacked a complete patrol return after the later firefights. One solo encounter also lacked paired acquisition. The tests used fixed goals and software rendering. They cover these two approaches and do not establish the cause of every fall. The existing guards passed without further gameplay changes.
+
 ## Original verification and tool credits
 
 OpenAI Codex adapted [gaogao-gao’s PR 83](https://github.com/Chazut/SAIN/pull/83) to IL2CPP in [ExtractAction](../SAIN/Layers/Extract/ExtractAction.cs). SAIN now reports an item transfer once for exits that require one. This avoids triggering the secret-exit discovery callback for unrelated departures. A controlled fixture covered secret, ordinary, empty, equipment and paid exits and checked that a vehicle still starts its countdown. Human discovery in an actual raid remains unverified. Keep SAIN extraction disabled when ORBIT owns extraction.
